@@ -32,7 +32,6 @@ The saved run asks "what is data science". The speech does not mention data scie
 .
 ├── notebooks/
 │   └── rag-chatbot.ipynb
-├── LICENSE
 ├── README.md
 └── requirements.txt
 ```

@@ -1,0 +1,11 @@
+# Versions match the original notebook; RetrievalQA was removed in LangChain 1.0
+langchain>=0.3.19,<1.0
+langchain-community>=0.3.18,<1.0
+langchain-groq>=0.2.4,<1.0
+langchain-huggingface>=0.1.2,<1.0
+langchain-text-splitters>=0.3,<1.0
+sentence-transformers>=3.0.1
+einops>=0.8.1
+faiss-cpu>=1.10.0
+beautifulsoup4>=4.12
+jupyter>=1.1

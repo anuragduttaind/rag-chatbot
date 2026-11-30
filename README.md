@@ -1,116 +1,56 @@
- RAG-Based LLM Chatbot (LangChain + Groq + FAISS)
- Project Overview
+# RAG Chatbot with LangChain, FAISS and Groq
 
-This project builds a Retrieval-Augmented Generation (RAG) system using:
+A Retrieval-Augmented Generation (RAG) notebook that loads a text document from a URL, finds the most relevant chunks with FAISS, and answers questions with Llama 3.1 on Groq.
 
-1. FAISS (Vector Database)
-2. Groq LLaMA 3.1 Model
-3. HuggingFace Embeddings
-4. LangChain Framework
+## Overview
+A plain LLM answers only from what it learned in training. A RAG pipeline first retrieves relevant text from a document and gives it to the LLM as context. In this notebook the document is the 2022 State of the Union speech (a public text file on GitHub). The text is split into chunks, embedded with a Hugging Face model, stored in a FAISS index, and passed to `llama-3.1-8b-instant` through LangChain's `RetrievalQA` chain.
 
-The system retrieves relevant documents from a knowledge source and uses an LLM to generate accurate, context-aware responses.
+## How it works
+```
+Question
+   |
+   v
+FAISS retriever (top 20 chunks) <-- chunk embeddings (nomic-embed-text-v1.5) <-- document from URL
+   |
+   v
+Llama 3.1 8B Instant on Groq (question + retrieved chunks)
+   |
+   v
+Answer
+```
 
- System Architecture
-User Query
-     ↓
-Retriever (FAISS)
-     ↓
-Relevant Document Chunks
-     ↓
-LLM (Groq - LLaMA 3.1)
-     ↓
-Final Context-Aware Response
+- **Load:** `WebBaseLoader` downloads one document from a URL.
+- **Split:** `RecursiveCharacterTextSplitter` makes chunks of 500 characters with 100 characters overlap. Each chunk gets an ID.
+- **Embed and index:** `nomic-ai/nomic-embed-text-v1.5` creates the embeddings, and FAISS stores them.
+- **Retrieve and answer:** the retriever returns the 20 most similar chunks, and `RetrievalQA` sends them with the question to the Groq model (temperature 0.5).
 
- Project Workflow (Step-by-Step)
-1️.Environment Setup
+## Example and limitation
+The saved run asks "what is data science". The speech does not mention data science, so the saved answer comes from the model's general knowledge, not from the document. Questions about the speech (for example "What did the president say about Ukraine?") use the retrieved text. The notebook has no evaluation of answer quality, and it works with one document at a time. To use another document, change the URL in the loader cell.
 
-The project installs and uses:
-Sentence Transformers (for embeddings)
-LangChain (LLM orchestration)
-LangChain Groq (LLM integration)
-FAISS (vector database)
-HuggingFace embeddings
-Einops (tensor operations)
-API keys required:
-GROQ_API_KEY
-HF_TOKEN
-These are securely stored as environment variables.
+## Project structure
+```
+.
+├── notebooks/
+│   └── rag-chatbot.ipynb
+├── LICENSE
+├── README.md
+└── requirements.txt
+```
 
-2️.Document Loading
+## Run locally
+You need a Groq API key (https://console.groq.com). A Hugging Face token is optional.
 
-The system loads content from a web source.
+```bash
+git clone https://github.com/anuragduttaind/rag-chatbot.git
+cd rag-chatbot
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+export GROQ_API_KEY=your_groq_key
+export HF_TOKEN=your_hugging_face_token   # optional
+jupyter notebook notebooks/rag-chatbot.ipynb
+```
 
-Example:
+The notebook was first run in Google Colab. The first cell installs the same packages there. The embedding model (about 550 MB) is downloaded on the first run.
 
-A public text document from GitHub
-This document becomes the knowledge base for the chatbot.
-
- 3.Text Splitting
-
-Large documents are split into smaller chunks:
-
-Chunk size: 500 characters
-
-Overlap: 100 characters
-
-Why?
-Improves retrieval accuracyPreserves context between chunks
-Makes embedding more efficient
-Each chunk is assigned a unique ID for tracking.
-
-4️. Creating Embeddings
-
-The project uses:
-
-nomic-ai/nomic-embed-text-v1.5
-Embeddings convert text into numerical vector representations.
-Why embeddings?
-Enable semantic similarity search
-Allow matching user queries with relevant document chunks
-
-5️. Vector Database (FAISS)
-
-FAISS stores the document embeddings.
-
-It enables:
-
-Fast similarity search
-Retrieval of top-k relevant chunks (k=20 in this case)
-When a user asks a question:
-FAISS finds the most semantically similar chunks.
-
-6️. LLM Integration (Groq + LLaMA 3.1)
-
-The system uses:
-llama-3.1-8b-instant (via Groq)
-Groq provides:
-High-speed inference
-Efficient LLM execution
-The model generates answers using:
-The user query
-Retrieved document context
-
-7️. RetrievalQA Chain
-
-LangChain's RetrievalQA chain connects:
-Retriever (FAISS)
-LLM (Groq LLaMA 3.1)
-
-Flow:
-
-User enters a query
-Retriever finds relevant document chunks
-Retrieved chunks are passed to LLM
-LLM generates a context-aware answer
- What Makes This System Powerful?
-
-Instead of relying only on LLM memory, this system:
-✔ Retrieves relevant knowledge
-✔ Injects context into prompt
-✔ Reduces hallucination
-✔ Improves factual accuracy
-✔ Works with custom documents
-
-This is called:
-
-Retrieval-Augmented Generation (RAG)
+## Tech stack
+Python, LangChain, FAISS, Hugging Face sentence-transformers, Groq (Llama 3.1 8B Instant), Jupyter

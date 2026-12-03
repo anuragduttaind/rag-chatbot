@@ -6,17 +6,15 @@ A Retrieval-Augmented Generation (RAG) notebook that loads a text document from 
 A plain LLM answers only from what it learned in training. A RAG pipeline first retrieves relevant text from a document and gives it to the LLM as context. In this notebook the document is the 2022 State of the Union speech (a public text file on GitHub). The text is split into chunks, embedded with a Hugging Face model, stored in a FAISS index, and passed to `llama-3.1-8b-instant` through LangChain's `RetrievalQA` chain.
 
 ## How it works
-```
-Question
-   |
-   v
-FAISS retriever (top 20 chunks) <-- chunk embeddings (nomic-embed-text-v1.5) <-- document from URL
-   |
-   v
-Llama 3.1 8B Instant on Groq (question + retrieved chunks)
-   |
-   v
-Answer
+```mermaid
+flowchart LR
+    A[Document from URL] -->|WebBaseLoader| B[500-char chunks<br/>100-char overlap]
+    B -->|nomic-embed-text-v1.5| C[(FAISS index)]
+    Q[Question] --> R[Retriever<br/>top 20 chunks]
+    C --> R
+    R --> L[Llama 3.1 8B Instant<br/>on Groq]
+    Q --> L
+    L --> ANS[Answer]
 ```
 
 - **Load:** `WebBaseLoader` downloads one document from a URL.
